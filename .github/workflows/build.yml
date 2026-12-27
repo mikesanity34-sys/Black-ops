@@ -1,0 +1,42 @@
+name: Build Black Ops APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract zip
+        run: unzip -q blackops-port.zip
+
+      - name: Fetch FreeVGUI
+        run: |
+          rm -rf blackops-port/freevgui
+          git clone --depth 1 --recursive https://github.com/FWGS/freevgui.git blackops-port/freevgui
+
+      - name: Install NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - name: Build APK
+        working-directory: blackops-port/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blackops-apk
+          path: blackops-port/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
