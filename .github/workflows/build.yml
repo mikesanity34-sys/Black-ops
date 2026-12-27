@@ -22,7 +22,10 @@ jobs:
       - name: Fetch FreeVGUI
         run: |
           rm -rf blackops-port/freevgui
-          git clone --depth 1 --recursive https://github.com/FWGS/freevgui.git blackops-port/freevgui
+          git clone https://github.com/FWGS/freevgui.git blackops-port/freevgui
+          cd blackops-port/freevgui
+          git checkout 410c35c~1
+          git submodule update --init --recursive
 
       - name: Install NDK and CMake
         run: |
